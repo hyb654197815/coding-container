@@ -1,0 +1,4 @@
+.env
+workspace/
+config/
+build.log

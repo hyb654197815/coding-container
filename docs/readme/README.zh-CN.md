@@ -207,6 +207,10 @@ VS Code 的编辑器，处处自动保存 — 把文件或图片直接拖入智�
 
 ## 安装
 
+### Orca Coding 容器
+
+在服务器上通过 Orca Web 操作内置 Python、Node、JDK、Maven、Codex 和 Claude Code 时，使用[独立 coding-container 项目](../../coding-container/README.md)。它提供 Dockerfile、Compose、宿主机配置导入和自定义 API 注入方式。
+
 ### 桌面端 — macOS、Windows、Linux
 
 - **[从 onOrca.dev 下载](https://onorca.dev/download)**

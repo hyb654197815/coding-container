@@ -1,0 +1,84 @@
+services:
+  orca-coding:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        CODING_BASE_IMAGE: ${CODING_BASE_IMAGE:-maven:3.9-eclipse-temurin-17}
+        ORCA_APPIMAGE_URL: ${ORCA_APPIMAGE_URL:-https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage}
+        ORCA_SHA256: ${ORCA_SHA256:-}
+        CLAUDE_CODE_VERSION: ${CLAUDE_CODE_VERSION:-latest}
+        CODEX_VERSION: ${CODEX_VERSION:-latest}
+    image: ${ORCA_CODING_IMAGE:-orca-coding:latest}
+    init: true
+    user: root
+    privileged: true
+    ports:
+      - "${ORCA_PORT:-6768}:${ORCA_PORT:-6768}"
+    environment:
+      ORCA_PORT: ${ORCA_PORT:-6768}
+      ORCA_PAIRING_ADDRESS: ${ORCA_PAIRING_ADDRESS:-127.0.0.1}
+      ORCA_PROJECT_ROOT: /workspace
+      CODEX_HOME: /home/coder/.codex
+      CLAUDE_CONFIG_DIR: /home/coder/.claude
+      XDG_CONFIG_HOME: /home/coder/.config
+      XDG_CACHE_HOME: /home/coder/.cache
+      XDG_DATA_HOME: /home/coder/.local/share
+      GIT_CONFIG_GLOBAL: /home/coder/.config/git/config
+      GIT_USER_NAME: ${GIT_USER_NAME:-}
+      GIT_USER_EMAIL: ${GIT_USER_EMAIL:-}
+      ORCA_USER_DATA_PATH: /home/coder/.config/orca
+      PATH: /home/coder/.local/bin:/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      CODEX_MODEL: ${CODEX_MODEL:-}
+      CODEX_MODEL_PROVIDER: ${CODEX_MODEL_PROVIDER:-custom}
+      CODEX_BASE_URL: ${CODEX_BASE_URL:-}
+      CODEX_WIRE_API: ${CODEX_WIRE_API:-responses}
+      CODEX_REQUIRES_OPENAI_AUTH: ${CODEX_REQUIRES_OPENAI_AUTH:-true}
+      CODEX_MODEL_REASONING_EFFORT: ${CODEX_MODEL_REASONING_EFFORT:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_AUTH_TOKEN: ${ANTHROPIC_AUTH_TOKEN:-}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      ANTHROPIC_DEFAULT_SONNET_MODEL: ${ANTHROPIC_DEFAULT_SONNET_MODEL:-}
+      ANTHROPIC_DEFAULT_SONNET_MODEL_NAME: ${ANTHROPIC_DEFAULT_SONNET_MODEL_NAME:-}
+      ANTHROPIC_DEFAULT_OPUS_MODEL: ${ANTHROPIC_DEFAULT_OPUS_MODEL:-}
+      ANTHROPIC_DEFAULT_OPUS_MODEL_NAME: ${ANTHROPIC_DEFAULT_OPUS_MODEL_NAME:-}
+      ANTHROPIC_DEFAULT_HAIKU_MODEL: ${ANTHROPIC_DEFAULT_HAIKU_MODEL:-}
+      ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME: ${ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME:-}
+      ANTHROPIC_DEFAULT_FABLE_MODEL: ${ANTHROPIC_DEFAULT_FABLE_MODEL:-}
+      ANTHROPIC_DEFAULT_FABLE_MODEL_NAME: ${ANTHROPIC_DEFAULT_FABLE_MODEL_NAME:-}
+      BROWSER_USE_AVAILABLE_BACKENDS: ${BROWSER_USE_AVAILABLE_BACKENDS:-chrome,iab}
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1}
+    volumes:
+      - ${ORCA_WORKSPACE:-./workspace}:/workspace
+      - ${ORCA_CODEX_CONFIG:-./config/codex}:/mnt/host-config/codex
+      - ${ORCA_CLAUDE_CONFIG:-./config/claude}:/mnt/host-config/claude
+      - ${ORCA_SSH_CONFIG:-./config/ssh}:/mnt/host-config/ssh
+      - orca-codex-home:/home/coder/.codex
+      - orca-claude-home:/home/coder/.claude
+      - orca-profile:/home/coder/.config/orca
+      - orca-git-config:/home/coder/.config/git
+      - orca-cache:/home/coder/.cache
+      - orca-data:/home/coder/.local/share
+      - orca-agent-hooks:/home/coder/.orca
+      - orca-local-bin:/home/coder/.local/bin
+      - orca-ssh:/home/coder/.ssh
+    working_dir: /workspace
+    shm_size: 512m
+    tmpfs:
+      - /tmp:rw,exec,size=1g,mode=1777
+      - /run:size=64m,mode=755
+    restart: unless-stopped
+
+volumes:
+  orca-codex-home:
+  orca-claude-home:
+  orca-profile:
+  orca-git-config:
+  orca-cache:
+  orca-data:
+  orca-agent-hooks:
+  orca-local-bin:
+  orca-ssh:
